@@ -1,47 +1,42 @@
 ---
 name: write-pr-description
-description: Write or rewrite a pull request description in plain English, leading with what changes and why, followed only by critical reviewer context. Use when asked to write, draft, summarize, or improve a PR description or pull request body.
+description: Write or rewrite a pull request description as a tight, plain-English summary of the problem, the branch's outcome, user impact, and essential reviewer or deployer context. Use when asked to write, draft, summarize, or improve a PR description or pull request body.
 ---
 
 # Write a PR description
 
-Write for a capable coworker who has not followed the work. Give them enough context to make sense of the PR without making them reconstruct its purpose from the code or read a change inventory.
+Write a tight, ELI5-style summary for a reader with limited knowledge of the internals. Explain the problem or goal, what this branch does about it in plain words, what changes (or does not change) for users, and anything a reviewer or deployer must know. Give context, not a walkthrough of the code changes.
 
 ## Understand the change
 
 1. Read the user's request, supplied notes, and applicable project instructions. If rewriting an existing description, preserve its confirmed intent and essential context.
-2. When working from a branch, identify the intended base from repository or PR context. Inspect the full branch diff against its merge base, not just the latest commit. Use read-only git commands. Do not assume the base is named `main`; ask if the target is materially ambiguous. Keep uncommitted changes separate from what is actually on the branch unless the user includes them in scope.
-3. Read relevant code, tests, and surrounding behavior to understand the outcome and significant implications. Commit messages and file lists are clues, not substitutes for understanding the change. When showing a git diff, use `git diff --no-color <base>...HEAD | delta --paging=never --line-numbers`.
+2. When working from a branch, identify the intended base from repository or PR context. Inspect the full branch diff against its merge base, not just the latest commit. Use read-only git commands. Do not assume the base is named `main`; ask if the target is materially ambiguous. Keep uncommitted changes separate from what is actually on the branch unless the user includes them in scope. There is no need to mention this in the PR description because it is readily observeable to users in the UI.
+3. Read relevant code, tests, and surrounding behavior to understand the outcome and significant implications.
 4. Identify what changes, why it matters, and anything a reviewer needs to know that the code alone will not explain. Use supplied notes when code cannot establish the motivation. Ask only when missing context prevents an accurate description; do not invent intent, benefits, risks, links, or test results.
 
 Investigate enough to be accurate, but do not turn a writing task into a code review, implementation task, or test run. If only notes or a diff are available, write from that evidence and keep material uncertainties outside the draft.
 
 ## Writing rules
 
-- Use plain, conversational English, like talking to a coworker. Avoid jargon, unexplained acronyms, terse shorthand, corporate language, verbose explanations, and em dashes. Be concise without becoming cryptic.
-- Lead with the bottom line: one or two sentences explaining what is changing at the concept or behavior level, followed by a brief statement of why. Do not open with background, a file name, a class name, or an implementation walkthrough.
-- Describe the actual outcome. For internal changes, explain their effect on the system or development work rather than inventing a user-facing benefit.
-- Follow with `Details` only when there is important additional context. Include critical reviewer callouts, not an exhaustive list of changes. Omit the section when the opening is enough.
-- Include a detail only if it helps the reviewer understand intent, assess a meaningful tradeoff, or avoid a significant mistake. Examples include a non-obvious constraint, a deliberate limitation, a compatibility risk, or required rollout sequencing. These are possibilities, not a checklist to fill.
-- Leave out what is readily visible in the code: file inventories, method-by-method explanations, routine wiring, obvious test additions, and mechanical changes. A large diff does not require a long description.
-- Use code references only when necessary to point out something specific. Explain the concept first and name only the file, symbol, or location the reviewer actually needs.
-- Do not repeat the summary in Details. Prefer a few short sentences or bullets over nested sections. Each point must earn the reader's attention.
-- Include testing information only when requested, required by the repository's PR template, or important to review confidence. Report only observed results and clearly distinguish checks not run. Do not add generic testing, rollout, or risk sections by default.
-- Respect required repository templates, but keep their content selective and preserve the what-then-why opening wherever possible. Do not manufacture content to fill optional sections.
+- Use plain, conversational English. Explain simply without talking down to the reader. Avoid jargon, unexplained acronyms, terse shorthand, corporate language, childish analogies, and em dashes. Do not label the description "ELI5" or "BLUF."
+- Lead with a short paragraph that connects the problem or goal to what this branch does about it. Make the outcome understandable without knowing the codebase. Do not open with a file name, a class name, or an implementation walkthrough.
+- Make clear what changes or stays the same for users when relevant. For internal changes, explain their effect on the system or development work rather than inventing a user-facing benefit.
+- Add a few bullets at most, only for essential reviewer or deployer context: a prerequisite, a non-obvious limitation, a compatibility concern, or required rollout or merge order. These are possibilities, not a checklist to fill. Omit bullets when the paragraph is enough.
+- Do not list files, helpers, test names, or implementation details the diff already shows. A large diff does not require a long description. Use a specific code reference only when essential to explain a non-obvious constraint or risk, not to inventory changes.
+- Do not repeat the paragraph in the bullets. Aim for a short paragraph and a few bullets at most, not nested sections or a change log.
+- Link the ticket when present. For a dependent PR, link its predecessor and make the incremental scope and required merge order clear. Do not invent links or dependencies.
+- Include testing information only when explicitly requested. Do not include unit testing metrics or other checks like type checking or linting. These run in CI and the reviewer can see whether they pass.
+- Respect required repository templates, but keep their content selective. Do not manufacture content to fill optional sections or add headings merely to fill out the description.
 
 ## Default shape
 
 ```markdown
-## Summary
-[One or two sentences explaining what changes, focused on behavior or concept.]
+[Short paragraph explaining the problem or goal, what this branch does about it, and the relevant user or internal outcome.]
 
-[Briefly explain why the change is needed.]
-
-## Details
-- [Critical reviewer context that is not obvious from the code.]
+- [Essential reviewer or deployer context, only if needed.]
 ```
 
-Remove placeholders. Omit Details when it adds nothing. Do not label the opening "BLUF" or add a title unless requested or required by the repository.
+Remove placeholders. Omit bullets when they add nothing. Do not add a title or section headings unless requested or required by the repository.
 
 ## Scope and delivery
 
@@ -51,4 +46,4 @@ Remove placeholders. Omit Details when it adds nothing. Do not label the opening
 
 ## Final check
 
-Read it as a reviewer seeing the work for the first time. Does the opening explain what changes and why? Does every later point provide necessary context rather than narrate the diff? Remove repetition, jargon, unnecessary code references, unsupported claims, and anything the reviewer can easily learn by reading the code. Keep enough context to understand the PR, not every detail of how it was built.
+Read it as someone with limited knowledge of the internals. Can they understand the problem or goal, what this branch does about it, and the relevant user or internal outcome? Is anything a reviewer or deployer must know missing? Remove repetition, jargon, unnecessary code references, unsupported claims, and anything the diff already shows. Keep it to a short paragraph and only the bullets needed to understand or safely merge and deploy the PR, unless a required template calls for more.
