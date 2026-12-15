@@ -439,6 +439,40 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((self.root / "node_modules").exists())
         self.assertEqual(self.calls[-1][0], ["yarn", "install", "--immutable"])
 
+    def hook(self, **kwargs):
+        config = self.base / "config"
+        patcher = patch.dict(os.environ, {"XDG_CONFIG_HOME": str(config)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        hook = config / "wt/hooks" / self.source.name
+        hook.parent.mkdir(parents=True)
+        hook.write_text("#!/bin/sh\n")
+        hook.chmod(0o755 if kwargs.get("executable", True) else 0o644)
+        return hook
+
+    def test_hook_runs_last_in_the_worktree_with_source_and_worktree(self):
+        self.node(manager="npm")
+        hook = self.hook()
+        self.execute()
+        argv, cwd, env = self.calls[-1]
+        self.assertEqual((argv, cwd), ([str(hook)], self.root))
+        self.assertEqual((env["WT_SOURCE"], env["WT_WORKTREE"]), (str(self.source), str(self.root)))
+
+    def test_missing_or_non_executable_hook_is_skipped(self):
+        self.node(manager="npm")
+        self.execute()
+        self.hook(executable=False)
+        self.calls.clear()
+        self.execute()
+        self.assertEqual([call for call in self.calls if call[0][0].endswith(self.source.name)], [])
+
+    def test_failing_hook_fails_setup(self):
+        self.node(manager="npm")
+        hook = self.hook()
+        self.exits[(str(hook),)] = 1
+        with self.assertRaises(setup.SetupError):
+            self.execute()
+
     def test_unselected_independent_projects_are_not_seeded_as_workspaces(self):
         self.reusable_yarn()
         for source in (False, True):

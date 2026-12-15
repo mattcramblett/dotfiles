@@ -107,6 +107,8 @@ For Yarn 2+ monorepos, a Node project may specify `"workspaces": ["example-root"
 
 Use `{"projects": []}` to keep runtime setup but disable automatic dependency installs. Custom commands are argument arrays, not shell strings; they are explicitly trusted local setup and do not inherit the built-in adapters' lockfile guarantees. Paths must stay inside the worktree without traversing symlinks. Keep secrets out of this file, and do not put private repository settings in these dotfiles. The `ticket-work` skill relies on the same setup and does not reinstall dependencies immediately afterward.
 
+For repository-specific steps that don't belong in tracked files, such as copying an untracked local file, add an executable hook at `~/.config/wt/hooks/<repository-directory-name>` (honoring `XDG_CONFIG_HOME`). It lives outside both the repository and these dotfiles, so it survives re-clones. It runs last in `wt-setup`, with the new worktree as the working directory and `WT_SOURCE` (the primary checkout) and `WT_WORKTREE` set. A failing hook fails setup, and retries run it again, so make it idempotent. Hooks are explicitly trusted local code. Keep secrets out of the hook's contents and do not commit hooks to these dotfiles.
+
 For agents or when you want to stay in your current session:
 
 ```bash

@@ -459,6 +459,20 @@ def setup_locked(root, common, source, reuse):
             setup_ruby(root, project, env)
         else:
             run(list(project.command), path, env)
+    run_hook(root, common, source)
+
+
+def hook_path(common):
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return config / "wt/hooks" / common.parent.name
+
+
+def run_hook(root, common, source):
+    """Run the optional per-repository hook kept outside the repository and dotfiles."""
+    hook = hook_path(common)
+    if hook.is_file() and os.access(hook, os.X_OK):
+        print(f"wt-setup: running hook {hook}", flush=True)
+        run([str(hook)], root, {**os.environ, "WT_SOURCE": str(source), "WT_WORKTREE": str(root)})
 
 
 def main():
