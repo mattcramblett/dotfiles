@@ -17,6 +17,7 @@ SPEC = importlib.util.spec_from_file_location("worktree_setup", ROOT / "bin/.loc
 setup = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = setup
 SPEC.loader.exec_module(setup)
+real_clonefile = setup.clonefile
 
 
 class SetupTests(unittest.TestCase):
@@ -36,7 +37,8 @@ class SetupTests(unittest.TestCase):
         self.linker = "node-modules"
         self.frozen = "frozen=true"
         self.clean = ""
-        for target, replacement in [("git", self.git), ("run", self.fake_run)]:
+        for target, replacement in [("git", self.git), ("run", self.fake_run),
+                                    ("clonefile", lambda source, destination: False)]:
             patcher = patch.object(setup, target, replacement)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -564,6 +566,21 @@ class CommandTests(unittest.TestCase):
             self.assertNotEqual((source / "index.js").stat().st_ino, (target / "index.js").stat().st_ino)
             (target / "index.js").write_text("changed")
             self.assertEqual((source / "index.js").read_text(), "original")
+
+    @unittest.skipUnless(platform.system() == "Darwin", "requires macOS clonefile support")
+    def test_clonefile_clones_a_whole_tree_with_symlinks_and_independent_files(self):
+        with tempfile.TemporaryDirectory(prefix="wt clonefile ") as temp:
+            source, target = Path(temp) / "source", Path(temp) / "target"
+            (source / "pkg").mkdir(parents=True)
+            (source / "pkg/index.js").write_text("original")
+            (source / "alias.js").symlink_to("pkg/index.js")
+            self.assertTrue(real_clonefile(source, target))
+            self.assertTrue((target / "alias.js").is_symlink())
+            self.assertNotEqual((source / "pkg/index.js").stat().st_ino, (target / "pkg/index.js").stat().st_ino)
+            (target / "pkg/index.js").write_text("changed")
+            self.assertEqual((source / "pkg/index.js").read_text(), "original")
+            self.assertFalse(real_clonefile(source, target))
+            self.assertTrue(target.is_dir())
 
 
 if __name__ == "__main__":

@@ -136,13 +136,31 @@ else
     exit 1
   fi
 
-  git fetch --prune origin
+  # Fetch only the refs needed: a full fetch walks every remote branch,
+  # which is very slow in repositories with tens of thousands of them.
+  remote_heads=$(git ls-remote --heads origin "$worktree_name" main master) || {
+    printf 'Cannot list branches on origin.\n' >&2
+    exit 1
+  }
+  has_remote_head() {
+    local ref
+    while IFS=$'\t' read -r _ ref; do
+      [[ "$ref" == "refs/heads/$1" ]] && return 0
+    done <<<"$remote_heads"
+    return 1
+  }
+  fetch_remote_head() {
+    git fetch --no-tags origin "+refs/heads/$1:refs/remotes/origin/$1"
+  }
 
-  if git show-ref --verify --quiet "refs/remotes/origin/$worktree_name"; then
+  if has_remote_head "$worktree_name"; then
+    fetch_remote_head "$worktree_name"
     worktree_args=(-b "$worktree_name" --track "$worktree_dir" "origin/$worktree_name")
-  elif git show-ref --verify --quiet refs/remotes/origin/main; then
+  elif has_remote_head main; then
+    fetch_remote_head main
     worktree_args=(-b "$worktree_name" "$worktree_dir" origin/main)
-  elif git show-ref --verify --quiet refs/remotes/origin/master; then
+  elif has_remote_head master; then
+    fetch_remote_head master
     worktree_args=(-b "$worktree_name" "$worktree_dir" origin/master)
   else
     printf 'origin does not have a main or master branch.\n' >&2

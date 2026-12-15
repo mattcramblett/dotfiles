@@ -37,6 +37,10 @@ if command == "git":
         print(os.environ.get("WT_TEST_PREFIX", "mattcramblett/"))
     elif args[0] == "show-ref":
         sys.exit(0 if args[-1] in json.loads(os.environ["WT_TEST_REFS"]) else 1)
+    elif args[0] == "ls-remote":
+        for ref in json.loads(os.environ["WT_TEST_REFS"]):
+            if ref.startswith("refs/remotes/origin/"):
+                print("0" * 40 + "\trefs/heads/" + ref.removeprefix("refs/remotes/origin/"))
     elif args[:3] == ["remote", "get-url", "origin"]:
         print("git@example.com:repo.git")
     elif args[:2] == ["worktree", "add"]:

@@ -1,4 +1,5 @@
 import argparse
+import ctypes
 import fcntl
 import json
 import os
@@ -244,9 +245,35 @@ def inspect_dependencies(original, source, root, directories):
     return links, excluded
 
 
+CLONE_NOFOLLOW = 0x0001
+_libc = None
+
+
+def clonefile(source, destination):
+    """Clone a whole tree with one copy-on-write syscall (macOS). Returns success.
+
+    This is far faster than `cp -cR`, which clones every file individually.
+    """
+    global _libc
+    if platform.system() != "Darwin":
+        return False
+    existed = os.path.lexists(destination)
+    try:
+        if _libc is None:
+            _libc = ctypes.CDLL(None, use_errno=True)
+        if _libc.clonefile(os.fsencode(source), os.fsencode(destination), CLONE_NOFOLLOW) == 0:
+            return True
+    except (OSError, AttributeError):
+        pass
+    if not existed and os.path.lexists(destination):
+        shutil.rmtree(destination, ignore_errors=True)
+    return False
+
+
 def clone_dependencies(original, staged, excluded, cwd):
     if not excluded:
-        run(["/bin/cp", "-cR", "-P", str(original), str(staged)], cwd, capture=True)
+        if not clonefile(original, staged):
+            run(["/bin/cp", "-cR", "-P", str(original), str(staged)], cwd, capture=True)
         return
     staged.mkdir()
     sources = []
@@ -257,7 +284,7 @@ def clone_dependencies(original, staged, excluded, cwd):
         nested = {p.relative_to(relative) for p in excluded if p.is_relative_to(relative)}
         if nested:
             clone_dependencies(entry, staged / entry.name, nested, cwd)
-        else:
+        elif not clonefile(entry, staged / entry.name):
             sources.append(str(entry))
     for start in range(0, len(sources), 128):
         run(["/bin/cp", "-cR", "-P", *sources[start:start + 128], str(staged)], cwd, capture=True)
