@@ -15,6 +15,16 @@ return {
 			})
       vim.keymap.set("n", "<leader>gp", ":Gitsigns preview_hunk<CR>", { desc = "Git preview hunk" })
       vim.keymap.set("n", "<leader>gr", ":Gitsigns reset_hunk<CR>", { desc = "Git reset hunk" })
+
+      -- Branch review (see config/branch_review.lua)
+      local review = require("config.branch_review")
+      local gs = require("gitsigns")
+      vim.keymap.set("n", "<leader>gf", review.files, { desc = "Git branch changed files" })
+      vim.keymap.set("n", "<leader>gb", review.toggle_gitsigns_base, { desc = "Git toggle diff base (branch/HEAD)" })
+      vim.keymap.set("n", "<leader>gD", review.diffview, { desc = "Git diffview vs default branch" })
+      vim.keymap.set("n", "]h", function() gs.nav_hunk("next") end, { desc = "Next hunk" })
+      vim.keymap.set("n", "[h", function() gs.nav_hunk("prev") end, { desc = "Prev hunk" })
+      vim.keymap.set("n", "<leader>gv", review.toggle_review_mode, { desc = "Git review mode (branch base + deleted lines)" })
 		end,
 	},
   {

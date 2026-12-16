@@ -206,6 +206,18 @@ When run outside tmux, the selected worktree path is printed to standard output.
 
 ## Features
 
+### Neovim branch reading
+
+For reading the changes on a branch in normal buffers, without a diff layout in the way. All comparisons use the merge-base with the default branch (`origin/HEAD`, falling back to `origin/main`, `origin/master`, `main`, `master`).
+
+- `<leader>gv`: review mode. Points gitsigns at the merge-base and shows deleted lines. Press again to return to HEAD with deleted lines hidden.
+- `<leader>gf`: Telescope picker of files changed on the branch (committed and uncommitted, deletions excluded) with a diff preview, rendered with `delta` when installed. Enter opens the file.
+- `<leader>gb`: toggles only the gitsigns base between the main branch and HEAD, without showing deleted lines.
+- `]h` / `[h`: next and previous hunk. `<leader>gp` previews a hunk.
+- `<leader>gD`: Diffview of the branch (`<default>...HEAD`) for when a full diff UI is useful.
+
+The logic lives in `nvim/.config/nvim/lua/config/branch_review.lua`.
+
 ### Zsh
 
 The installer clones Oh My Zsh, Powerlevel10k, zsh-autosuggestions, and zsh-syntax-highlighting, installs the Meslo Nerd Font, and links the managed shell configuration. Powerlevel10k settings live in `zsh/.p10k.zsh`. Machine-specific or sensitive settings belong in the untracked `~/.zshrc.local` file.
