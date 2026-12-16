@@ -210,9 +210,9 @@ When run outside tmux, the selected worktree path is printed to standard output.
 
 For reading the changes on a branch in normal buffers, without a diff layout in the way. All comparisons use the merge-base with the default branch (`origin/HEAD`, falling back to `origin/main`, `origin/master`, `main`, `master`).
 
-- `<leader>gv`: review mode. Points gitsigns at the merge-base and shows deleted lines. Press again to return to HEAD with deleted lines hidden.
+- `<leader>gv`: review mode. Points gitsigns at the merge-base and turns on deleted lines and word diff. Press again to return to HEAD with both off.
 - `<leader>gf`: Telescope picker of files changed on the branch (committed and uncommitted, deletions excluded) with a diff preview, rendered with `delta` when installed. Enter opens the file.
-- `<leader>gb`: toggles only the gitsigns base between the main branch and HEAD, without showing deleted lines.
+- `<leader>gb`: toggles only the gitsigns base between the main branch and HEAD, without deleted lines or word diff.
 - `]h` / `[h`: next and previous hunk. `<leader>gp` previews a hunk.
 - `<leader>gD`: Diffview of the branch (`<default>...HEAD`) for when a full diff UI is useful.
 

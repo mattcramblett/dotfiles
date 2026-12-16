@@ -24,7 +24,7 @@ return {
       vim.keymap.set("n", "<leader>gD", review.diffview, { desc = "Git diffview vs default branch" })
       vim.keymap.set("n", "]h", function() gs.nav_hunk("next") end, { desc = "Next hunk" })
       vim.keymap.set("n", "[h", function() gs.nav_hunk("prev") end, { desc = "Prev hunk" })
-      vim.keymap.set("n", "<leader>gv", review.toggle_review_mode, { desc = "Git review mode (branch base + deleted lines)" })
+      vim.keymap.set("n", "<leader>gv", review.toggle_review_mode, { desc = "Git review mode (branch base + deleted lines + word diff)" })
 		end,
 	},
   {

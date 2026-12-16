@@ -137,7 +137,7 @@ function M.toggle_gitsigns_base()
 	end
 end
 
--- Review mode: merge-base diff plus deleted lines, both on or both off.
+-- Review mode: merge-base diff plus deleted lines and word diff, all on or all off.
 local review_active = false
 function M.toggle_review_mode()
 	local gs = require("gitsigns")
@@ -149,6 +149,7 @@ function M.toggle_review_mode()
 		set_base(false)
 	end
 	gs.toggle_deleted(enable)
+	gs.toggle_word_diff(enable)
 	review_active = enable
 	vim.notify("Review mode: " .. (enable and "on" or "off"))
 end
