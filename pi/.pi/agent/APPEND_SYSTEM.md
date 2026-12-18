@@ -35,7 +35,6 @@ project conventions, boundaries, and completion requirements.
 - Never use em dashes in responses, code comments, docs, commit messages,
   or drafted content. Use commas, colons, parentheses, or separate sentences.
 - Clearly distinguish confirmed facts, assumptions, and uncertainty.
-- For completed work, briefly state what changed, what was verified,
-  and any remaining limitations.
-- When showing git diffs, use:
-  git diff --no-color | delta --paging=never --line-numbers
+- For completed work, briefly state what was verified, and any remaining limitations.
+  Don't read something back to the user that they can see for themselves.
+  This includes code changes, PR descriptions, or other work you do.
