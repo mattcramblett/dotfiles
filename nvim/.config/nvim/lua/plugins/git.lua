@@ -13,6 +13,16 @@ return {
 					use_focus = true,
 				},
 			})
+      -- Word diff regions default to TermCursor (reverse video), which is harsh. Use dim backgrounds
+      -- instead. Added regions also get a light foreground, since syntax greens (strings) blend into the green background. Reapplied after any colorscheme change.
+      local function word_diff_highlights()
+        vim.api.nvim_set_hl(0, "GitSignsAddInline", { bg = "#1e4a2c", fg = "#d4f5dc" })
+        vim.api.nvim_set_hl(0, "GitSignsChangeInline", { bg = "#1c3f5e" })
+        vim.api.nvim_set_hl(0, "GitSignsDeleteInline", { bg = "#5a2430" })
+      end
+      word_diff_highlights()
+      vim.api.nvim_create_autocmd("ColorScheme", { callback = word_diff_highlights })
+
       vim.keymap.set("n", "<leader>gp", ":Gitsigns preview_hunk<CR>", { desc = "Git preview hunk" })
       vim.keymap.set("n", "<leader>gr", ":Gitsigns reset_hunk<CR>", { desc = "Git reset hunk" })
 
